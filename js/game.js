@@ -131,7 +131,7 @@ function applyLang() {
   $('tH1').textContent = t('title1'); $('tH2').textContent = t('title2'); $('tK').innerHTML = t('titleK'); $('tPick').textContent = t('pick')
   $('bKindT').innerHTML = t('modeKind'); $('bKindTag').textContent = t('modeKindTag'); $('bGreedyT').innerHTML = t('modeGreedy'); $('bGreedyTag').textContent = t('modeGreedyTag')
   $('bHow').textContent = t('how'); $('bLang').textContent = t('lang')
-  $('bAgain').textContent = t('again'); $('bOther').textContent = t('other'); $('bSave').textContent = t('save'); $('bPost').textContent = t('post'); $('bZukan2').textContent = t('toZukan'); $('bBack').textContent = t('back')
+  $('bAgain').textContent = t('again'); $('bOther').textContent = t('other'); $('bPost').textContent = t('post'); $('bZukan2').textContent = t('toZukan'); $('bHome').setAttribute('aria-label', lang === 'ja' ? 'タイトルへ' : 'Title')
   $('howH').textContent = t('howH'); $('howBody').innerHTML = t('howBody').map(s => `<li>${s}</li>`).join(''); $('howCred').textContent = t('howCred'); $('howClose').textContent = t('close')
   $('zH').textContent = t('zukanH'); $('zClose').textContent = t('close')
   $('tutT').textContent = isTouch ? t('tutSP') : t('tutPC')
@@ -168,7 +168,7 @@ $('bKind').onclick = () => go('kind')
 $('bGreedy').onclick = () => go('greedy')
 $('bAgain').onclick = () => go(G.mode)
 $('bOther').onclick = () => go('greedy') // ボタンは隠している（話は1つ）
-$('bBack').onclick = () => { Snd.play('click', { vol: 0.5 }); setupRun(G.seed, 'kind'); camTitle(true); enter('title') }
+$('bHome').onclick = () => { Snd.play('click', { vol: 0.5 }); setupRun(G.seed, 'kind'); camTitle(true); enter('title') }
 function go(mode) {
   startAudio(); Snd.play('click', { vol: 0.6 })
   const seed = Q.get('seed') ? +Q.get('seed') : (Date.now() % 100000) + 1
@@ -789,10 +789,6 @@ function stamp(x, cx0, cy, text, kind) {
   // かすれ
   x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 160; i++) { x.fillStyle = `rgba(0,0,0,${Math.random() * 0.6})`; x.fillRect((Math.random() - 0.5) * 200, (Math.random() - 0.5) * 200, 2 + Math.random() * 4, 1 + Math.random() * 2) }
   x.restore()
-}
-$('bSave').onclick = () => {
-  const a = document.createElement('a'); a.download = 'omusubi-' + G.result.key + '.png'; a.href = $('res').toDataURL('image/png'); a.click()
-  if (window.TM) TM.share('save')
 }
 $('bPost').onclick = () => {
   if (window.TM) TM.share('x')

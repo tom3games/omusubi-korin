@@ -216,7 +216,7 @@ await t('「もう一方の話」のボタンは出ていない（話は1つ）'
   expect(v === 'none', v); return v
 })
 await t('英語に切り替えられる', async () => {
-  await p.evaluate(() => { document.getElementById('bBack').click(); document.getElementById('bLang').click() })
+  await p.evaluate(() => { document.getElementById('bHome').click(); document.getElementById('bLang').click() })
   const s = await p.evaluate(() => [document.getElementById('bGreedyT').textContent, document.getElementById('tH2').textContent])
   await p.evaluate(() => document.getElementById('bLang').click())
   expect(/Greedy/.test(s[0]) && /Falling/.test(s[1]), s); return s
