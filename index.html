@@ -52,7 +52,10 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 #tK{flex:1;margin-top:6px;font-family:var(--hand);font-size:16px;line-height:1.6;color:#2a2320;background:rgba(243,234,214,.96);border-radius:3px;padding:6px 10px;word-break:keep-all;overflow-wrap:anywhere;box-shadow:0 2px 8px rgba(40,30,20,.15)}
 #tSpace{flex:1;min-height:8px}
 #tPick{align-self:center;font-family:var(--hand);font-size:16px;text-align:center;color:var(--sumi);background:rgba(243,234,214,.94);border-radius:3px;padding:2px 12px;margin-bottom:8px;box-shadow:0 2px 6px rgba(40,30,20,.2)}
-#books{display:flex;gap:12px;justify-content:center}
+#books{display:flex;gap:12px;justify-content:center;align-items:flex-end}
+#bHow{flex:none;width:56px;height:56px;border-radius:50%;background:var(--washi);color:var(--sumi);border:1px solid rgba(0,0,0,.28);box-shadow:0 6px 12px rgba(30,20,10,.35);display:grid;place-items:center;padding:0;margin-bottom:6px}
+#bHow svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+#bHow:active{transform:translateY(3px)}
 .book{position:relative;width:min(43vw,190px);height:min(30svh,190px,40vw);border-radius:3px 6px 6px 3px;display:flex;align-items:flex-start;justify-content:flex-end;padding:10px;box-shadow:inset 7px 0 0 rgba(0,0,0,.18),inset 9px 0 0 rgba(255,255,255,.08),0 8px 16px rgba(30,20,10,.35);transition:transform .08s}
 .book:active{transform:translateY(3px)}
 .book.kind{background:linear-gradient(135deg,#3b5a86,#2a4266)}
@@ -138,7 +141,8 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 #zGrid .z.no b{color:#a89a88}
 #zGrid .z.rare b::after{content:"";display:inline-block;width:8px;height:8px;margin-left:5px;border-radius:50%;background:#c9a23f;vertical-align:middle}
 #zGrid .z.good{box-shadow:inset 0 0 0 2px var(--shu)}
-@media (max-height:700px){.book{height:min(25svh,170px,40vw)}#tK{font-size:14px}.endBtns .r0{--bh:46px}.ovl ol{font-size:14px;gap:6px}}
+@media (max-height:700px){#daisen .a{font-size:min(4.6vw,20px,2.6svh)}#daisen .b{font-size:min(8.4vw,34px,4.2svh)}#daisen{padding:10px 8px}#tPick{display:none}#tBest{margin-top:4px;min-height:16px}.tLinks button{min-height:40px}.book{height:min(25svh,170px,40vw)}#tK{font-size:14px}.endBtns .r0{--bh:46px}.ovl ol{font-size:14px;gap:6px}}
+@media (max-height:660px){.book{height:min(19svh,170px,40vw)}.book .slip{font-size:12px;padding:6px 4px}#cover{flex-direction:column;gap:8px}#daisen{writing-mode:horizontal-tb;text-orientation:mixed;display:flex;align-items:baseline;justify-content:center;gap:8px;padding:6px 12px;align-self:flex-start}#daisen .a{padding-top:0;font-size:14px}#daisen .b{margin-right:0;font-size:26px}#tK{margin-top:0;font-size:13px;line-height:1.45;padding:4px 10px}}
 </style>
 </head>
 <body>
@@ -149,9 +153,9 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   <div id="cover"><h1 id="daisen" class="washi pe"><span class="a" id="tH1"></span><span class="b" id="tH2"></span></h1><p id="tK"></p></div>
   <div id="tSpace"></div>
   <p id="tPick"></p>
-  <div id="books"><button class="book kind" id="bKind"><span class="slip" id="bKindT"></span><span class="tag" id="bKindTag"></span></button><button class="book greedy" id="bGreedy"><span class="slip" id="bGreedyT"></span><span class="tag" id="bGreedyTag"></span></button></div>
+  <div id="books"><button class="book kind" id="bKind"><span class="slip" id="bKindT"></span><span class="tag" id="bKindTag"></span></button><button class="book greedy" id="bGreedy"><span class="slip" id="bGreedyT"></span><span class="tag" id="bGreedyTag"></span></button><button id="bHow" type="button" aria-label="遊び方"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.3a3.1 3.1 0 1 1 4.3 2.8c-.8.4-1.3 1-1.3 1.9M12 18.2h.01"/></svg></button></div>
   <p id="tBest"></p>
-  <div class="tLinks"><button id="bHow"></button><button id="bZukan"></button><button id="bLang"></button><button id="bMute" aria-label="sound"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5" style="display:none"/></svg></button></div>
+  <div class="tLinks"><button id="bZukan"></button><button id="bLang"></button><button id="bMute" aria-label="sound"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5" style="display:none"/></svg></button></div>
 </main>
 
 <main id="vPlay" class="layer" hidden>
@@ -205,7 +209,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 <script src="tm.js?v=1" data-game="omusubi-korin"></script>
 <script src="sfx.js?v=1"></script>
-<script type="module" src="js/game.js?v=9"></script>
+<script type="module" src="js/game.js?v=10"></script>
 <script src="support.js?v=1" data-ja="おむすび" data-en="a rice ball"></script>
 </body>
 </html>
