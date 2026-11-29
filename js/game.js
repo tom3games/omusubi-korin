@@ -131,7 +131,7 @@ function applyLang() {
   $('tH1').textContent = t('title1'); $('tH2').textContent = t('title2'); $('tK').innerHTML = t('titleK'); $('tPick').textContent = t('pick')
   $('bKindT').innerHTML = t('modeKind'); $('bKindTag').textContent = t('modeKindTag'); $('bGreedyT').innerHTML = t('modeGreedy'); $('bGreedyTag').textContent = t('modeGreedyTag')
   $('bHow').textContent = t('how'); $('bLang').textContent = t('lang')
-  $('bAgain').textContent = t('again'); $('bOther').textContent = t('other'); $('bPost').textContent = t('post'); $('bZukan2').textContent = t('toZukan'); $('bHome').setAttribute('aria-label', lang === 'ja' ? 'タイトルへ' : 'Title')
+  $('bAgain').textContent = t('again'); $('bOther').textContent = t('other'); $('bPost').setAttribute('aria-label', t('post')); $('bZukan2').textContent = t('toZukan'); $('bHome').setAttribute('aria-label', lang === 'ja' ? 'タイトルへ' : 'Title')
   $('howH').textContent = t('howH'); $('howBody').innerHTML = t('howBody').map(s => `<li>${s}</li>`).join(''); $('howCred').textContent = t('howCred'); $('howClose').textContent = t('close')
   $('zH').textContent = t('zukanH'); $('zClose').textContent = t('close')
   $('tutT').textContent = isTouch ? t('tutSP') : t('tutPC')

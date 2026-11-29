@@ -116,7 +116,11 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .endBtns{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}
 .endBtns .row{display:flex;gap:2px 6px;justify-content:center;flex-wrap:wrap}
 .endBtns .row button{min-height:44px;padding:0 8px;font-size:15px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-#bAgain{min-width:min(70vw,260px);height:54px;margin-top:2px;border-radius:3px;font-family:var(--old);font-size:24px;letter-spacing:.15em;color:var(--washi);background:linear-gradient(#cf4a36,#a8301f);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),0 5px 0 #6e1d12,0 8px 16px rgba(0,0,0,.3)}
+.endBtns .r0{--bh:54px;flex-wrap:nowrap;gap:8px;width:min(86vw,360px)}
+#bAgain{flex:1;min-width:0;padding:0;height:var(--bh);min-height:0;margin-top:2px;border-radius:3px;font-family:var(--old);font-size:24px;letter-spacing:.15em;color:var(--washi);background:linear-gradient(#cf4a36,#a8301f);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),0 5px 0 #6e1d12,0 8px 16px rgba(0,0,0,.3)}
+.endBtns .r0 #bPost{flex:none;width:var(--bh);height:var(--bh);min-height:0;margin-top:2px;padding:0;border-radius:3px;display:flex;align-items:center;justify-content:center;background:linear-gradient(#4a3a30,#2a2320);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),0 5px 0 #14100e,0 8px 16px rgba(0,0,0,.3)}
+#bPost svg{width:26px;height:26px}
+#bPost:active{transform:translateY(4px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),0 1px 0 #14100e}
 #bAgain:active{transform:translateY(4px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),0 1px 0 #6e1d12}
 
 /* 遊び方・図鑑（和紙の帳面） */
@@ -134,7 +138,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 #zGrid .z.no b{color:#a89a88}
 #zGrid .z.rare b::after{content:"";display:inline-block;width:8px;height:8px;margin-left:5px;border-radius:50%;background:#c9a23f;vertical-align:middle}
 #zGrid .z.good{box-shadow:inset 0 0 0 2px var(--shu)}
-@media (max-height:700px){.book{height:min(25svh,170px,40vw)}#tK{font-size:14px}#bAgain{height:46px}.ovl ol{font-size:14px;gap:6px}}
+@media (max-height:700px){.book{height:min(25svh,170px,40vw)}#tK{font-size:14px}.endBtns .r0{--bh:46px}.ovl ol{font-size:14px;gap:6px}}
 </style>
 </head>
 <body>
@@ -166,8 +170,8 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   <div id="resBox"><canvas id="res" width="1080" height="1350"></canvas></div>
   <p id="newEnd"></p>
   <div class="endBtns">
-    <button id="bAgain"></button>
-    <div class="row"><button id="bOther"></button><button id="bPost"></button><button id="bZukan2"></button></div>
+    <div class="row r0"><button id="bAgain"></button><button id="bPost" type="button" aria-label="Xでポスト"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.3 4.7H5.5z" fill="#fff"/></svg></button></div>
+    <div class="row"><button id="bOther"></button><button id="bZukan2"></button></div>
   </div>
 </main>
 
@@ -201,7 +205,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 <script src="tm.js?v=1" data-game="omusubi-korin"></script>
 <script src="sfx.js?v=1"></script>
-<script type="module" src="js/game.js?v=8"></script>
+<script type="module" src="js/game.js?v=9"></script>
 <script src="support.js?v=1" data-ja="おむすび" data-en="a rice ball"></script>
 </body>
 </html>
