@@ -35,7 +35,7 @@ function paperTex(lines, opt = {}) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 320; const x = c.getContext('2d')
   x.fillStyle = opt.bg || '#f4ecd8'; x.fillRect(0, 0, 256, 320)
   x.fillStyle = opt.ink || '#2a2320'; x.textAlign = 'center'; x.textBaseline = 'middle'
-  lines.forEach((l, i) => { x.font = `${l[1] || 40}px "Zen Antique","Zen Kurenaido",serif`; x.fillText(l[0], 128, l[2] ?? 70 + i * 70) })
+  lines.forEach((l, i) => { x.font = `${l[1] || 40}px "Zen Antique","Zen Kurenaido","Gothic A1","Apple SD Gothic Neo",serif`; x.fillText(l[0], 128, l[2] ?? 70 + i * 70) })
   if (opt.seal) { x.strokeStyle = '#c23a2b'; x.lineWidth = 6; x.beginPath(); x.arc(190, 255, 34, 0, 7); x.stroke(); x.fillStyle = '#c23a2b'; x.font = '30px serif'; x.fillText(opt.seal, 190, 256) }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
 }

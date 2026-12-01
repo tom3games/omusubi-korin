@@ -5,8 +5,8 @@ import { RenderPass } from '../vendor/jsm/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from '../vendor/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from '../vendor/jsm/postprocessing/OutputPass.js'
 import { ShaderPass } from '../vendor/jsm/postprocessing/ShaderPass.js'
-import { TXT, ENDINGS, TAMA } from './data.js?v=7'
-import { makeTsuzura, makeItem } from './tama.js?v=7'
+import { TXT, ENDINGS, TAMA } from './data.js?v=9'
+import { makeTsuzura, makeItem } from './tama.js?v=8'
 import { S_END, OBJ, YARD, SECTIONS, START_R, cx, height, widths, surfaceAt, sectionAt, clamp } from './course.js?v=7'
 import { newRun, step, DT, holeOpen, batHome, batSpot } from './phys.js?v=7'
 import { buildWorld, buildSky, buildBackdrop, makeOnigiri, supportH, makeHole, makeMouse, makeParticles, makeLeaves, loadTextures, loadLaterTextures } from './view.js?v=7'
@@ -21,9 +21,10 @@ const isTouch = matchMedia('(pointer: coarse)').matches
 const lowEnd = isTouch && Math.min(screen.width, screen.height) < 500
 const NS = 'omusubi-'
 const LS = { get(k, d) { try { const v = localStorage.getItem(NS + k); return v == null ? d : v } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(NS + k, v) } catch (e) {} } }
-let lang = Q.get('lang') || LS.get('lang', (navigator.language || 'ja').slice(0, 2) === 'ja' ? 'ja' : 'en')
+const navL = (navigator.language || 'ja').slice(0, 2)
+let lang = Q.get('lang') || LS.get('lang', navL === 'ja' ? 'ja' : navL === 'ko' ? 'ko' : 'en')
 if (!TXT[lang]) lang = 'ja'
-const t = k => (TXT[lang][k] ?? TXT.ja[k])
+const t = k => (TXT[lang][k] ?? TXT.en[k] ?? TXT.ja[k])
 const t_ = t
 
 // ------------------------------------------------------------ 描画の土台
@@ -127,11 +128,12 @@ setTimeout(() => { const l = $('loading'); if (l && G.state === 'load') l.style.
 // ------------------------------------------------------------ 言葉
 function applyLang() {
   document.documentElement.lang = lang
+  if (lang === 'ko') document.fonts.load('700 30px "Gothic A1"', '가').catch(() => {})
   if ($('ldTxt')) $('ldTxt').textContent = t('loading')
   $('tH1').textContent = t('title1'); $('tH2').textContent = t('title2'); $('tK').innerHTML = t('titleK'); $('tPick').textContent = t('pick')
   $('bKindT').innerHTML = t('modeKind'); $('bKindTag').textContent = t('modeKindTag'); $('bGreedyT').innerHTML = t('modeGreedy'); $('bGreedyTag').textContent = t('modeGreedyTag')
-  $('bHow').setAttribute('aria-label', t('how')); $('bLang').textContent = t('lang')
-  $('bAgain').textContent = t('again'); $('bOther').textContent = t('other'); $('bPost').setAttribute('aria-label', t('post')); $('bZukan2').textContent = t('toZukan'); $('bHome').setAttribute('aria-label', lang === 'ja' ? 'タイトルへ' : 'Title')
+  $('bHow').setAttribute('aria-label', t('how')); $('bLang').textContent = ({ ja: 'English', en: '한국어', ko: '日本語' })[lang]
+  $('bAgain').textContent = t('again'); $('bOther').textContent = t('other'); $('bPost').setAttribute('aria-label', t('post')); $('bZukan2').textContent = t('toZukan'); $('bHome').setAttribute('aria-label', ({ ja: 'タイトルへ', en: 'Title', ko: '타이틀로' })[lang])
   $('howH').textContent = t('howH'); $('howBody').innerHTML = t('howBody').map(s => `<li>${s}</li>`).join(''); $('howCred').textContent = t('howCred'); $('howClose').textContent = t('close')
   $('zH').textContent = t('zukanH'); $('zClose').textContent = t('close')
   $('tutT').textContent = isTouch ? t('tutSP') : t('tutPC')
@@ -152,7 +154,7 @@ $('bHow').onclick = () => { Snd.play('click', { vol: 0.5 }); $('how').hidden = f
 $('howClose').onclick = () => { $('how').hidden = true }
 $('bZukan').onclick = $('bZukan2').onclick = () => { Snd.play('click', { vol: 0.5 }); openZukan() }
 $('zClose').onclick = () => { $('zukan').hidden = true }
-$('bLang').onclick = () => { lang = lang === 'ja' ? 'en' : 'ja'; LS.set('lang', lang); applyLang() }
+$('bLang').onclick = () => { lang = ({ ja: 'en', en: 'ko', ko: 'ja' })[lang]; LS.set('lang', lang); applyLang() }
 
 // ------------------------------------------------------------ 画面の切り替え
 function enter(s) {
@@ -723,7 +725,7 @@ function showResult() {
 }
 async function drawPage() {
   const R = G.result, c = $('res'), x = c.getContext('2d'), W2 = 1080, H2 = 1350
-  try { await Promise.race([Promise.all(['400 60px "Zen Antique"', '400 40px "Zen Kurenaido"', '700 30px "Zen Kaku Gothic New"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]) } catch (e) {}
+  try { await Promise.race([Promise.all(['400 60px "Zen Antique"', '400 40px "Zen Kurenaido"', '700 30px "Zen Kaku Gothic New"', ...(lang === 'ko' ? ['400 30px "Gothic A1"', '700 30px "Gothic A1"'] : [])].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]) } catch (e) {}
   // 和紙
   x.fillStyle = '#f3ead6'; x.fillRect(0, 0, W2, H2)
   for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(${120 + Math.random() * 40 | 0},${90 + Math.random() * 30 | 0},50,${0.04 + Math.random() * 0.05})`; const px = Math.random() * W2, py = Math.random() * H2; x.fillRect(px, py, 1 + Math.random() * 6, 1) }
@@ -736,39 +738,39 @@ async function drawPage() {
   // おみやげの札（絵の左下に貼る）
   if (R.tama) {
     const L = t('tama')[R.tama.key], head = t('tamaLabel') + (lang === 'ja' ? '：' : ': ') + L[0]
-    x.font = '700 30px "Zen Kaku Gothic New", sans-serif'; const w1 = x.measureText(head).width
-    x.font = '400 28px "Zen Kurenaido", sans-serif'; const w2 = x.measureText(L[1]).width
+    x.font = '700 30px "Zen Kaku Gothic New", "Gothic A1", "Apple SD Gothic Neo", sans-serif'; const w1 = x.measureText(head).width
+    x.font = '400 28px "Zen Kurenaido", "Gothic A1", "Apple SD Gothic Neo", sans-serif'; const w2 = x.measureText(L[1]).width
     const bw = Math.min(900, Math.max(w1, w2) + 48), bh = 104
     x.save(); x.translate(24, 640 - bh - 24); x.rotate(-0.012)
     x.fillStyle = 'rgba(40,25,10,.25)'; x.fillRect(4, 5, bw, bh)
     x.fillStyle = R.tama.rare ? '#f6e3a8' : '#f6eedc'; x.fillRect(0, 0, bw, bh)
     x.fillStyle = '#c23a2b'; x.fillRect(0, 0, 8, bh)
     x.fillStyle = '#2a2320'; x.textBaseline = 'alphabetic'
-    x.font = '700 30px "Zen Kaku Gothic New", sans-serif'; x.fillText(head, 26, 42, bw - 40)
-    x.font = '400 28px "Zen Kurenaido", sans-serif'; x.fillStyle = '#5a4630'; x.fillText(L[1], 26, 84, bw - 40)
+    x.font = '700 30px "Zen Kaku Gothic New", "Gothic A1", "Apple SD Gothic Neo", sans-serif'; x.fillText(head, 26, 42, bw - 40)
+    x.font = '400 28px "Zen Kurenaido", "Gothic A1", "Apple SD Gothic Neo", sans-serif'; x.fillStyle = '#5a4630'; x.fillText(L[1], 26, 84, bw - 40)
     x.restore()
   }
   x.restore()
   // どちらの昔話か
   x.fillStyle = G.mode === 'kind' ? '#2f4a72' : '#8a4a2a'; x.fillRect(60, 742, 14, 44)
-  x.fillStyle = '#5a4630'; x.font = '700 28px "Zen Kaku Gothic New", sans-serif'; x.textBaseline = 'middle'
+  x.fillStyle = '#5a4630'; x.font = '700 28px "Zen Kaku Gothic New", "Gothic A1", "Apple SD Gothic Neo", sans-serif'; x.textBaseline = 'middle'
   x.fillText(t('modeLong')[G.mode], 90, 765)
   // 結末の名前
-  x.fillStyle = '#2a2320'; x.font = '400 66px "Zen Antique", serif'; x.textBaseline = 'alphabetic'
-  fitText(x, t('endName')[R.key], 60, 870, 960, 66, '"Zen Antique", serif')
+  x.fillStyle = '#2a2320'; x.font = '400 66px "Zen Antique", "Gothic A1", "Apple SD Gothic Neo", serif'; x.textBaseline = 'alphabetic'
+  fitText(x, t('endName')[R.key], 60, 870, 960, 66, '"Zen Antique", "Gothic A1", "Apple SD Gothic Neo", serif')
   // 語り
-  x.font = '400 40px "Zen Kurenaido", sans-serif'; x.fillStyle = '#3a2e24'
+  x.font = '400 40px "Zen Kurenaido", "Gothic A1", "Apple SD Gothic Neo", sans-serif'; x.fillStyle = '#3a2e24'
   wrap(x, t('story')[R.key], 60, 950, 770, 62)
   // 数字
   const o = G.run.o
-  x.font = '700 38px "Zen Kaku Gothic New", sans-serif'; x.fillStyle = '#5a4630'
+  x.font = '700 38px "Zen Kaku Gothic New", "Gothic A1", "Apple SD Gothic Neo", sans-serif'; x.fillStyle = '#5a4630'
   x.fillText(t('stats')(R.m, (o.r / START_R).toFixed(1), G.run.st.chips || 0), 60, 1245)
   // はんこ
   stamp(x, 950, 1105, t('stamp')[R.def.stamp], R.def.stamp)
   // 題名
-  x.font = '400 34px "Zen Antique", serif'; x.fillStyle = '#6b5a48'; x.textAlign = 'left'
-  x.fillText(t('title1') + t('title2'), 60, 1305)
-  x.font = '700 30px "Zen Kaku Gothic New", sans-serif'; x.textAlign = 'right'; x.fillText('tom3games.com', 1020, 1305); x.textAlign = 'left'
+  x.font = '400 34px "Zen Antique", "Gothic A1", "Apple SD Gothic Neo", serif'; x.fillStyle = '#6b5a48'; x.textAlign = 'left'
+  x.fillText(t('title1') + (lang === 'ko' ? ' ' : '') + t('title2'), 60, 1305)
+  x.font = '700 30px "Zen Kaku Gothic New", "Gothic A1", "Apple SD Gothic Neo", sans-serif'; x.textAlign = 'right'; x.fillText('tom3games.com', 1020, 1305); x.textAlign = 'left'
 }
 function fitText(x, s, px, py, maxW, size, fam) { let sz = size; x.font = `400 ${sz}px ${fam}`; while (x.measureText(s).width > maxW && sz > 30) { sz -= 2; x.font = `400 ${sz}px ${fam}` } x.fillText(s, px, py) }
 function wrap(x, s, px, py, maxW, lh) {
@@ -783,8 +785,8 @@ function stamp(x, cx0, cy, text, kind) {
   x.strokeStyle = col; x.fillStyle = col; x.lineWidth = 7
   x.beginPath(); x.arc(0, 0, 92, 0, 7); x.stroke(); x.lineWidth = 2.5; x.beginPath(); x.arc(0, 0, 80, 0, 7); x.stroke()
   x.textAlign = 'center'; x.textBaseline = 'middle'
-  const n = text.length, sz = lang === 'ja' ? Math.min(52, 150 / Math.max(2, n) * 1.15) : 30
-  x.font = `400 ${sz}px "Zen Antique", serif`
+  const n = text.length, sz = lang === 'ja' ? Math.min(52, 150 / Math.max(2, n) * 1.15) : lang === 'ko' ? (n <= 2 ? 58 : n <= 4 ? 44 : 34) : 30
+  x.font = `400 ${sz}px "Zen Antique", "Gothic A1", "Apple SD Gothic Neo", serif`
   if (lang === 'ja' && n <= 4) { const ch = [...text]; if (n === 4) { x.fillText(ch[0] + ch[1], 0, -sz * 0.55); x.fillText(ch[2] + ch[3], 0, sz * 0.55) } else x.fillText(text, 0, 0) } else x.fillText(text, 0, 0)
   // かすれ
   x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 160; i++) { x.fillStyle = `rgba(0,0,0,${Math.random() * 0.6})`; x.fillRect((Math.random() - 0.5) * 200, (Math.random() - 0.5) * 200, 2 + Math.random() * 4, 1 + Math.random() * 2) }

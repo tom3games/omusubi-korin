@@ -18,12 +18,14 @@
 <meta name="theme-color" content="#efe4cc">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Kurenaido&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Kurenaido&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Gothic+A1:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 [hidden]{display:none!important}
 :root{--washi:#f3ead6;--washi2:#e9dcc0;--sumi:#2a2320;--shu:#c23a2b;--ai:#2f4a72;--sabi:#8a4a2a;--take:#5d7f3a;
   --go:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;--old:"Zen Antique","Hiragino Mincho ProN","Yu Mincho",serif;--hand:"Zen Kurenaido","Hiragino Maru Gothic ProN",sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
+:root:lang(ko){--go:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--old:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--hand:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+:lang(ko) body{word-break:keep-all}
 html{height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:#cfdbe2}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:var(--go);color:var(--sumi);overflow:hidden;height:100%;background:#cfdbe2}
 button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -211,7 +213,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 <script src="tm.js?v=1" data-game="omusubi-korin"></script>
 <script src="sfx.js?v=1"></script>
-<script type="module" src="js/game.js?v=11"></script>
-<script src="support.js?v=1" data-ja="おむすび" data-en="a rice ball"></script>
+<script type="module" src="js/game.js?v=13"></script>
+<script src="support.js?v=2" data-ja="おむすび" data-en="a rice ball" data-ko="주먹밥 한 개"></script>
 </body>
 </html>

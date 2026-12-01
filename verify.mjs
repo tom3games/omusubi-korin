@@ -221,6 +221,32 @@ await t('英語に切り替えられる', async () => {
   await p.evaluate(() => document.getElementById('bLang').click())
   expect(/Greedy/.test(s[0]) && /Falling/.test(s[1]), s); return s
 })
+await t('韓国語: 言語ボタンが ja→en→ko→ja と回り、鍵の抜け・かな残りなし', async () => {
+  const JP = /[ぁ-んァ-ヶ一-龠「」]/
+  const cov = await p.evaluate(async () => { const { TXT } = await import('./js/data.js?v=8'); const miss = [], kana = []; const walk = (a, b, path) => { if (typeof a === 'string') { if (typeof b !== 'string') miss.push(path); else if (/[ぁ-んァ-ヶ一-龠「」]/.test(b)) kana.push(path) } else if (typeof a === 'function') { if (typeof b !== 'function') miss.push(path); else if (/[ぁ-んァ-ヶ一-龠「」]/.test(String(b(1, 2, 3)))) kana.push(path) } else if (a && typeof a === 'object') { if (!b) miss.push(path); else for (const k in a) walk(a[k], b[k], path + '.' + k) } }; for (const k in TXT.ja) if (k !== 'lang') walk(TXT.ja[k], TXT.ko[k], k); return { miss, kana } })
+  expect(!cov.miss.length && !cov.kana.length, cov)
+  const seq = []; await p.evaluate(() => { document.getElementById('bLang').click() }); seq.push(await p.evaluate(() => document.documentElement.lang + ':' + document.getElementById('bLang').textContent))
+  await p.evaluate(() => { document.getElementById('bLang').click() }); seq.push(await p.evaluate(() => document.documentElement.lang + ':' + document.getElementById('bLang').textContent))
+  await p.evaluate(() => { document.getElementById('bLang').click() }); seq.push(await p.evaluate(() => document.documentElement.lang + ':' + document.getElementById('bLang').textContent))
+  expect(seq.join() === 'ja:English,en:한국어,ko:日本語', seq)
+  const ui = await p.evaluate(() => document.body.innerText + [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).join(' '))
+  expect(!JP.test(ui.replace(/日本語/g, '')) && /[가-힣]/.test(ui), ui.slice(0, 200))
+  await p.evaluate(() => { document.getElementById('bHow').click() }); const how = await p.evaluate(() => document.getElementById('how').innerText); await p.evaluate(() => document.getElementById('howClose').click())
+  expect(!JP.test(how), how.slice(0, 200))
+  await p.evaluate(() => { window.omuApi.start('greedy', 3) }); await p.evaluate(toEnd)
+  await p.waitForFunction(() => window.omuApi.state() === 'result', null, { timeout: 20000 }); await p.waitForTimeout(900)
+  const end = await p.evaluate(() => document.getElementById('vEnd').innerText + (document.getElementById('tmSupport') || {}).textContent + (document.getElementById('tmHome') || {}).textContent)
+  expect(!JP.test(end) && /[가-힣]/.test(end), end)
+  await p.screenshot({ path: `${ROOT}/shots/ko-result.png` })
+  return end.replace(/\s+/g, ' ').slice(0, 80)
+})
+await t('韓国語: ?lang=ko と韓国語の端末で韓国語で開く', async () => {
+  const c = await browser.newContext({ locale: 'ko-KR', viewport: { width: 390, height: 844 } }); await muteContext(c); const a = await c.newPage(); await a.goto(URL0); await a.waitForFunction(() => window.__omuReady, null, { timeout: 40000 })
+  const k1 = await a.evaluate(() => [document.documentElement.lang, document.getElementById('bLang').textContent, document.getElementById('tPick').textContent]); await c.close()
+  const c2 = await browser.newContext({ locale: 'ja-JP', viewport: { width: 390, height: 844 } }); await muteContext(c2); const b = await c2.newPage(); await b.goto(URL0 + '?lang=ko'); await b.waitForFunction(() => window.__omuReady, null, { timeout: 40000 })
+  const k2 = await b.evaluate(() => document.documentElement.lang); await c2.close()
+  expect(k1[0] === 'ko' && /[가-힣]/.test(k1[2]) && k2 === 'ko', { k1, k2 }); return { k1, k2 }
+})
 await t('エラーなし（通しのあと）', async () => { expect(p.errs.length === 0, p.errs.join('|')) })
 await p.close()
 
@@ -239,6 +265,16 @@ for (const [w, h, name] of [[360, 640, 'small'], [390, 844, 'phone'], [430, 932,
   for (const [v, r] of Object.entries(views)) await t(`一画面に収まる ${name} ${w}x${h} ${v}`, async () => { expect(!r.over.length, r) })
   await t(`${name}: タイトルの部品・遊び中の部品が重ならない`, async () => { expect(!ov.length && !tov.length, { ov, tov }) })
   await t(`${name}: はみ出し・エラーなし`, async () => { const o = await overflow(q); expect(o.sw <= o.W && !o.bad.length && !q.errs.length, JSON.stringify(o) + q.errs.join('|')) })
+  await q.close()
+}
+{
+  const q = await open(browser, { viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, '?lang=ko&seed=3')
+  await q.waitForTimeout(600); await q.screenshot({ path: `${ROOT}/shots/ko-small-title.png` })
+  await t('韓国語 360x640: タイトルが一画面に収まり重ならない', async () => { const f = await fit(q), o = await overlaps(q, ['daisen', 'bKind', 'bGreedy', 'bHow']); expect(!f.over.length && !o.length, { f, o }) })
+  await q.evaluate(() => { const a = window.omuApi; a.start('greedy', 3); a.dbg.pause(true); a.setO({ x: a.run.o.x, z: 140, vz: 8 }); a.stepN(30) }); await q.screenshot({ path: `${ROOT}/shots/ko-small-play.png` })
+  await t('韓国語 360x640: 遊び画面が収まる', async () => { const f = await fit(q); expect(!f.over.length, f) })
+  await q.evaluate(toEnd); await q.waitForFunction(() => window.omuApi.state() === 'result', null, { timeout: 20000 }); await q.waitForTimeout(900); await q.screenshot({ path: `${ROOT}/shots/ko-small-result.png` })
+  await t('韓国語 360x640: 結果が収まる・はみ出しなし', async () => { const f = await fit(q), o = await overflow(q); expect(!f.over.length && o.sw <= o.W && !o.bad.length && !q.errs.length, { f, o, e: q.errs }) })
   await q.close()
 }
 // ---- X のアプリ内（下に 52px の帯）
@@ -269,6 +305,13 @@ await t('WebKit: 本を指で押して始められ、実際には無音', async 
   expect(r.ok, r); return r
 })
 await t('WebKit: 描けている・エラーなし', async () => { const v = await glVar(wp); expect(v > 100 && wp.errs.length === 0, v + ' ' + wp.errs.join('|')); return v })
+{
+  const wk = await open(wb, { isMobile: true, hasTouch: true, deviceScaleFactor: 2, viewport: { width: 390, height: 844 } }, '?lang=ko&seed=4')
+  await wk.waitForTimeout(500); await wk.screenshot({ path: `${ROOT}/shots/ko-webkit-title.png` })
+  await wk.evaluate(() => window.omuApi.start('greedy', 3)); await wk.evaluate(toEnd)
+  await wk.waitForFunction(() => window.omuApi.state() === 'result', null, { timeout: 25000 }); await wk.waitForTimeout(900); await wk.screenshot({ path: `${ROOT}/shots/ko-webkit-result.png` })
+  await t('WebKit 韓国語: タイトル・結果が収まり、エラーなし', async () => { const f = await fit(wk), o = await overflow(wk); expect(!f.over.length && o.sw <= o.W && !wk.errs.length, { f, o, e: wk.errs }) })
+}
 await wb.close()
 server.kill()
 console.log(results.join('\n'))
