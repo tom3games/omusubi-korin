@@ -132,7 +132,7 @@ function applyLang() {
   if ($('ldTxt')) $('ldTxt').textContent = t('loading')
   $('tH1').textContent = t('title1'); $('tH2').textContent = t('title2'); $('tK').innerHTML = t('titleK'); $('tPick').textContent = t('pick')
   $('bKindT').innerHTML = t('modeKind'); $('bKindTag').textContent = t('modeKindTag'); $('bGreedyT').innerHTML = t('modeGreedy'); $('bGreedyTag').textContent = t('modeGreedyTag')
-  $('bHow').setAttribute('aria-label', t('how')); $('bLang').textContent = ({ ja: 'English', en: '한국어', ko: '日本語' })[lang]
+  $('bHow').setAttribute('aria-label', t('how')); $('bLang').innerHTML = langBtnHtml(); document.querySelectorAll('#langMenu [data-l]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.l === lang)))
   $('bAgain').textContent = t('again'); $('bOther').textContent = t('other'); $('bPost').setAttribute('aria-label', t('post')); $('bZukan2').textContent = t('toZukan'); $('bHome').setAttribute('aria-label', ({ ja: 'タイトルへ', en: 'Title', ko: '타이틀로' })[lang])
   $('howH').textContent = t('howH'); $('howBody').innerHTML = t('howBody').map(s => `<li>${s}</li>`).join(''); $('howCred').textContent = t('howCred'); $('howClose').textContent = t('close')
   $('zH').textContent = t('zukanH'); $('zClose').textContent = t('close')
@@ -154,7 +154,26 @@ $('bHow').onclick = () => { Snd.play('click', { vol: 0.5 }); $('how').hidden = f
 $('howClose').onclick = () => { $('how').hidden = true }
 $('bZukan').onclick = $('bZukan2').onclick = () => { Snd.play('click', { vol: 0.5 }); openZukan() }
 $('zClose').onclick = () => { $('zukan').hidden = true }
-$('bLang').onclick = () => { lang = ({ ja: 'en', en: 'ko', ko: 'ja' })[lang]; LS.set('lang', lang); applyLang() }
+// 言語: ボタンを押すと 日本語/English/한국어 の一覧が開いて選ぶ。外を押すと閉じ、その1回は下に通さない（2026-12-02）
+const LANG_CODE = { ja: 'JA', en: 'EN', ko: '한국' }
+function langBtnHtml() { return '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;margin-right:4px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>' + LANG_CODE[lang] + '<i style="display:inline-block;margin-left:5px;vertical-align:2px;border:4px solid transparent;border-top:5px solid currentColor;border-bottom:0;opacity:.8"></i>' }
+const langMenuEl = (() => {
+  const st = document.createElement('style'); st.textContent = '#langMenu{position:fixed;z-index:9999;display:flex;flex-direction:column;min-width:132px;background:rgba(24,22,28,.96);border:1px solid rgba(255,255,255,.35);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.5);overflow:hidden}#langMenu[hidden]{display:none}#langMenu button{height:44px;padding:0 16px;text-align:left;font-weight:700;font-size:15px;color:#fff;background:none;border:0;font-family:"Gothic A1","Apple SD Gothic Neo","Zen Kaku Gothic New","Hiragino Sans",sans-serif;cursor:pointer}#langMenu button+button{border-top:1px solid rgba(255,255,255,.15)}#langMenu button[aria-checked="true"]{background:rgba(255,255,255,.16)}#langMenu button[aria-checked="true"]::before{content:"";display:inline-block;width:6px;height:6px;margin:0 10px 2px -6px;border-radius:50%;background:#fff}'
+  document.head.appendChild(st)
+  const m = document.createElement('div'); m.id = 'langMenu'; m.hidden = true; m.setAttribute('role', 'menu')
+  m.innerHTML = '<button role="menuitemradio" data-l="ja">日本語</button><button role="menuitemradio" data-l="en">English</button><button role="menuitemradio" data-l="ko">한국어</button>'
+  document.body.appendChild(m); return m
+})()
+function langMenu(open) {
+  const b = $('bLang')
+  if (open) { langMenuEl.hidden = false; const r = b.getBoundingClientRect(), h = langMenuEl.offsetHeight, w = langMenuEl.offsetWidth; langMenuEl.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.right - w)) + 'px'; langMenuEl.style.top = (r.bottom + 4 + h > innerHeight ? Math.max(6, r.top - 4 - h) : r.bottom + 4) + 'px' } else langMenuEl.hidden = true
+  b.setAttribute('aria-expanded', String(open))
+}
+$('bLang').setAttribute('aria-haspopup', 'true'); $('bLang').setAttribute('aria-label', 'Language')
+$('bLang').onclick = e => { e.stopPropagation(); langMenu(langMenuEl.hidden) }
+langMenuEl.querySelectorAll('[data-l]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); lang = b.dataset.l; LS.set('lang', lang); langMenu(false); applyLang() }))
+document.addEventListener('click', e => { if (langMenuEl.hidden || e.target.closest('#langMenu,#bLang')) return; langMenu(false); e.preventDefault(); e.stopPropagation() }, true)
+
 
 // ------------------------------------------------------------ 画面の切り替え
 function enter(s) {

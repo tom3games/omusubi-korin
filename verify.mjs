@@ -216,19 +216,19 @@ await t('「もう一方の話」のボタンは出ていない（話は1つ）'
   expect(v === 'none', v); return v
 })
 await t('英語に切り替えられる', async () => {
-  await p.evaluate(() => { document.getElementById('bHome').click(); document.getElementById('bLang').click() })
+  await p.evaluate(() => { document.getElementById('bHome').click(); document.getElementById('bLang').click(); document.querySelector('#langMenu [data-l="en"]').click() })
   const s = await p.evaluate(() => [document.getElementById('bGreedyT').textContent, document.getElementById('tH2').textContent])
-  await p.evaluate(() => document.getElementById('bLang').click())
+  await p.evaluate(() => { document.getElementById('bLang').click(); document.querySelector('#langMenu [data-l="ja"]').click() })
   expect(/Greedy/.test(s[0]) && /Falling/.test(s[1]), s); return s
 })
 await t('韓国語: 言語ボタンが ja→en→ko→ja と回り、鍵の抜け・かな残りなし', async () => {
   const JP = /[ぁ-んァ-ヶ一-龠「」]/
   const cov = await p.evaluate(async () => { const { TXT } = await import('./js/data.js?v=8'); const miss = [], kana = []; const walk = (a, b, path) => { if (typeof a === 'string') { if (typeof b !== 'string') miss.push(path); else if (/[ぁ-んァ-ヶ一-龠「」]/.test(b)) kana.push(path) } else if (typeof a === 'function') { if (typeof b !== 'function') miss.push(path); else if (/[ぁ-んァ-ヶ一-龠「」]/.test(String(b(1, 2, 3)))) kana.push(path) } else if (a && typeof a === 'object') { if (!b) miss.push(path); else for (const k in a) walk(a[k], b[k], path + '.' + k) } }; for (const k in TXT.ja) if (k !== 'lang') walk(TXT.ja[k], TXT.ko[k], k); return { miss, kana } })
   expect(!cov.miss.length && !cov.kana.length, cov)
-  const seq = []; await p.evaluate(() => { document.getElementById('bLang').click() }); seq.push(await p.evaluate(() => document.documentElement.lang + ':' + document.getElementById('bLang').textContent))
-  await p.evaluate(() => { document.getElementById('bLang').click() }); seq.push(await p.evaluate(() => document.documentElement.lang + ':' + document.getElementById('bLang').textContent))
-  await p.evaluate(() => { document.getElementById('bLang').click() }); seq.push(await p.evaluate(() => document.documentElement.lang + ':' + document.getElementById('bLang').textContent))
-  expect(seq.join() === 'ja:English,en:한국어,ko:日本語', seq)
+  const pick = async l => { await p.evaluate(() => document.getElementById('bLang').click()); const open = await p.evaluate(() => !document.getElementById('langMenu').hidden); await p.evaluate(l => document.querySelector(`#langMenu [data-l="${l}"]`).click(), l); return open + ':' + await p.evaluate(() => document.documentElement.lang + ':' + document.getElementById('bLang').textContent) }
+  const seq = [await pick('en'), await pick('ko'), await pick('ja'), await pick('ko')]
+  expect(seq.join() === 'true:en:EN,true:ko:한국,true:ja:JA,true:ko:한국', seq)
+  await p.evaluate(() => document.getElementById('bLang').click()); await p.mouse.click(5, 300); expect(await p.evaluate(() => document.getElementById('langMenu').hidden), 'outside click closes')
   const ui = await p.evaluate(() => document.body.innerText + [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).join(' '))
   expect(!JP.test(ui.replace(/日本語/g, '')) && /[가-힣]/.test(ui), ui.slice(0, 200))
   await p.evaluate(() => { document.getElementById('bHow').click() }); const how = await p.evaluate(() => document.getElementById('how').innerText); await p.evaluate(() => document.getElementById('howClose').click())
