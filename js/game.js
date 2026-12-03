@@ -5,16 +5,16 @@ import { RenderPass } from '../vendor/jsm/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from '../vendor/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from '../vendor/jsm/postprocessing/OutputPass.js'
 import { ShaderPass } from '../vendor/jsm/postprocessing/ShaderPass.js'
-import { TXT, ENDINGS, TAMA } from './data.js?v=9'
-import { makeTsuzura, makeItem } from './tama.js?v=8'
-import { S_END, OBJ, YARD, SECTIONS, START_R, cx, height, widths, surfaceAt, sectionAt, clamp } from './course.js?v=7'
-import { newRun, step, DT, holeOpen, batHome, batSpot } from './phys.js?v=7'
-import { buildWorld, buildSky, buildBackdrop, makeOnigiri, supportH, makeHole, makeMouse, makeParticles, makeLeaves, loadTextures, loadLaterTextures } from './view.js?v=7'
-import { loadChars, Person } from './chars.js?v=7'
-import { makeBot } from './bot.js?v=7'
+import { TXT, ENDINGS, TAMA } from './data.js?v=16'
+import { makeTsuzura, makeItem } from './tama.js?v=16'
+import { S_END, OBJ, YARD, SECTIONS, START_R, cx, height, widths, surfaceAt, sectionAt, clamp } from './course.js?v=16'
+import { newRun, step, DT, holeOpen, batHome, batSpot } from './phys.js?v=16'
+import { buildWorld, buildSky, buildBackdrop, makeOnigiri, supportH, makeHole, makeMouse, makeParticles, makeLeaves, loadTextures, loadLaterTextures } from './view.js?v=16'
+import { loadChars, Person } from './chars.js?v=16'
+import { makeBot } from './bot.js?v=16'
 
 window.__jsUp = true
-const V = '?v=4'
+const V = '?v=16'
 const $ = id => document.getElementById(id)
 const Q = new URLSearchParams(location.search)
 const isTouch = matchMedia('(pointer: coarse)').matches
@@ -793,7 +793,7 @@ async function drawPage() {
 }
 function fitText(x, s, px, py, maxW, size, fam) { let sz = size; x.font = `400 ${sz}px ${fam}`; while (x.measureText(s).width > maxW && sz > 30) { sz -= 2; x.font = `400 ${sz}px ${fam}` } x.fillText(s, px, py) }
 function wrap(x, s, px, py, maxW, lh) {
-  const words = lang === 'ja' ? s.split(/(?<=[ 、。」])/) : s.split(/(?<= )/)
+  const words = lang === 'ja' ? s.replace(/([ 、。」])/g, '$1\u0000').replace(/\u0000$/, '').split('\u0000') : s.replace(/ /g, ' \u0000').replace(/\u0000$/, '').split('\u0000')
   let line = '', y = py
   for (const w of words) { const tt = line + w; if (x.measureText(tt.trim()).width > maxW && line) { x.fillText(line.trim(), px, y); y += lh; line = w } else line = tt }
   if (line) x.fillText(line.trim(), px, y)

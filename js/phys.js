@@ -1,5 +1,5 @@
 // おむすびとおじいさんの動き（three を使わない。固定 60Hz。同じ入力なら同じ結果）
-import { OBJ, HOLE, START_R, S_END, SURF, BUMPS, D, height, surfaceAt, sectionAt, cx, widths, clamp, rng, makeHoles, digPlan } from './course.js?v=7'
+import { OBJ, HOLE, START_R, S_END, SURF, BUMPS, D, height, surfaceAt, sectionAt, cx, widths, clamp, rng, makeHoles, digPlan } from './course.js?v=16'
 
 export const DT = 1 / 60
 export const TUNE = {
