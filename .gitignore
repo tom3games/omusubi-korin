@@ -6,3 +6,6 @@ art/prompts/
 tools/_live_dbg.mjs
 tools/_prof.mjs
 tools/_*
+
+# 宣伝動画の作業ファイル（重い・公開しない）
+promo/
